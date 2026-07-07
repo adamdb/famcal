@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>FamCal - Family Calendar</title>
+    <style>
+        /* ==========================================
+           CSS Variables for Theming
+           ========================================== */
+        :root {
+            --bg-primary: #1a1a2e;
+            --bg-secondary: #16213e;
+            --bg-card: #0f3460;
+            --text-primary: #eaeaea;
+            --text-secondary: #a0a0a0;
+            --accent-primary: #e94560;
+            --accent-secondary: #533483;
+            --today-bg: #e94560;
+            --today-text: #ffffff;
+            --selected-bg: #533483;
+            --weekend-text: #ff6b6b;
+            --border-color: #2a2a4a;
+            --shadow-color: rgba(0, 0, 0, 0.3);
+            --overlay-bg: rgba(0, 0, 0, 0.85);
+        }
+
+        /* ==========================================
+           Reset and Base Styles
+           ========================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            touch-action: manipulation;
+        }
+
+        /* ==========================================
+           Calendar App Container
+           ========================================== */
+        .calendar-app {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+        }
+
+        /* ==========================================
+           Header Styles
+           ========================================== */
+        .calendar-header {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 2rem;
+            padding: 1rem 2rem;
+            background: var(--bg-secondary);
+            border-bottom: 2px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .calendar-header h1 {
+            font-size: 2.5rem;
+            font-weight: 300;
+            letter-spacing: 0.1em;
+            min-width: 150px;
+            text-align: center;
+        }
+
+        .nav-button {
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-button:hover,
+        .nav-button:active {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            transform: scale(1.05);
+        }
+
+        /* ==========================================
+           Year Calendar Grid
+           ========================================== */
+        .year-calendar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 1rem;
+            padding: 1rem;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* ==========================================
+           Individual Month Styles
+           ========================================== */
+        .month-container {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .month-header {
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 600;
+            padding: 0.5rem;
+            color: var(--accent-primary);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        /* ==========================================
+           Weekday Header
+           ========================================== */
+        .weekday-header {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 2px;
+            margin-bottom: 4px;
+        }
+
+        .weekday {
+            text-align: center;
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            padding: 4px 0;
+            text-transform: uppercase;
+        }
+
+        /* ==========================================
+           Month Grid (Days)
+           ========================================== */
+        .month-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            grid-template-rows: repeat(6, 1fr);
+            gap: 2px;
+            flex: 1;
+        }
+
+        /* ==========================================
+           Day Cell Styles
+           ========================================== */
+        .day {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            background: var(--bg-card);
+            min-height: 28px;
+        }
+
+        .day:hover:not(.empty) {
+            background: var(--accent-secondary);
+            transform: scale(1.05);
+        }
+
+        .day:active:not(.empty) {
+            transform: scale(0.95);
+        }
+
+        .day.empty {
+            background: transparent;
+            cursor: default;
+        }
+
+        .day.weekend {
+            color: var(--weekend-text);
+        }
+
+        .day.today {
+            background: var(--today-bg);
+            color: var(--today-text);
+            font-weight: 700;
+            box-shadow: 0 0 10px var(--today-bg);
+        }
+
+        .day.selected {
+            background: var(--selected-bg);
+            box-shadow: 0 0 8px var(--selected-bg);
+        }
+
+        /* ==========================================
+           Detail Overlay
+           ========================================== */
+        .detail-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--overlay-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .detail-card {
+            background: var(--bg-secondary);
+            border-radius: 24px;
+            padding: 2.5rem;
+            min-width: 400px;
+            max-width: 90vw;
+            box-shadow: 0 20px 60px var(--shadow-color);
+            border: 2px solid var(--border-color);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-day-name {
+            font-size: 1.5rem;
+            font-weight: 300;
+            color: var(--accent-primary);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+        }
+
+        .close-button {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            line-height: 1;
+            transition: color 0.2s ease;
+        }
+
+        .close-button:hover {
+            color: var(--text-primary);
+        }
+
+        .detail-date {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: var(--bg-card);
+            border-radius: 16px;
+        }
+
+        .detail-month {
+            display: block;
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-day-number {
+            display: block;
+            font-size: 4rem;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-year {
+            display: block;
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+        }
+
+        .detail-info {
+            margin-bottom: 1.5rem;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: var(--text-secondary);
+        }
+
+        .info-value {
+            font-weight: 600;
+            color: var(--accent-primary);
+        }
+
+        .detail-footer {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            padding-top: 1rem;
+        }
+
+        /* ==========================================
+           Responsive Design for Various Screen Sizes
+           ========================================== */
+        
+        /* Large screens (typical wall displays) */
+        @media (min-width: 1920px) {
+            .calendar-header h1 {
+                font-size: 3rem;
+            }
+            
+            .month-header {
+                font-size: 1.3rem;
+            }
+            
+            .day {
+                font-size: 1rem;
+                min-height: 36px;
+            }
+        }
+
+        /* Medium screens (tablets) */
+        @media (max-width: 1200px) {
+            .year-calendar {
+                grid-template-columns: repeat(3, 1fr);
+                grid-template-rows: repeat(4, 1fr);
+            }
+        }
+
+        /* Small screens (phones) */
+        @media (max-width: 768px) {
+            .year-calendar {
+                grid-template-columns: repeat(2, 1fr);
+                grid-template-rows: repeat(6, 1fr);
+                gap: 0.5rem;
+                padding: 0.5rem;
+            }
+
+            .calendar-header {
+                padding: 0.75rem 1rem;
+                gap: 1rem;
+            }
+
+            .calendar-header h1 {
+                font-size: 1.8rem;
+                min-width: 100px;
+            }
+
+            .nav-button {
+                width: 44px;
+                height: 44px;
+                font-size: 1.2rem;
+            }
+
+            .month-container {
+                padding: 0.5rem;
+                border-radius: 8px;
+            }
+
+            .month-header {
+                font-size: 0.9rem;
+                padding: 0.25rem;
+            }
+
+            .weekday {
+                font-size: 0.55rem;
+            }
+
+            .day {
+                font-size: 0.7rem;
+                min-height: 22px;
+                border-radius: 4px;
+            }
+
+            .detail-card {
+                min-width: 90vw;
+                padding: 1.5rem;
+            }
+
+            .detail-day-number {
+                font-size: 3rem;
+            }
+        }
+
+        /* Extra small screens */
+        @media (max-width: 480px) {
+            .year-calendar {
+                grid-template-columns: 1fr;
+                grid-template-rows: repeat(12, 1fr);
+                overflow-y: auto;
+            }
+
+            .month-grid {
+                grid-template-rows: repeat(6, 32px);
+            }
+        }
+
+        /* Touch-specific optimizations */
+        @media (pointer: coarse) {
+            .day {
+                min-height: 32px;
+            }
+
+            .nav-button {
+                min-width: 48px;
+                min-height: 48px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="elm-app"></div>
+    <script src="main.js"></script>
+    <script>
+        // Initialize the Elm application
+        var app = Elm.Main.init({
+            node: document.getElementById('elm-app')
+        });
+
+        // Prevent default touch behaviors for a more app-like experience
+        document.addEventListener('touchmove', function(e) {
+            // Allow scrolling in certain contexts if needed
+        }, { passive: true });
+
+        // Handle fullscreen for kiosk mode (optional)
+        function enterFullscreen() {
+            var elem = document.documentElement;
+            if (elem.requestFullscreen) {
+                elem.requestFullscreen();
+            } else if (elem.webkitRequestFullscreen) {
+                elem.webkitRequestFullscreen();
+            } else if (elem.msRequestFullscreen) {
+                elem.msRequestFullscreen();
+            }
+        }
+
+        // Double-tap to enter fullscreen (useful for wall display setup)
+        var lastTap = 0;
+        document.addEventListener('touchend', function(e) {
+            var currentTime = new Date().getTime();
+            var tapLength = currentTime - lastTap;
+            if (tapLength < 300 && tapLength > 0) {
+                enterFullscreen();
+            }
+            lastTap = currentTime;
+        });
+    </script>
+</body>
+</html>

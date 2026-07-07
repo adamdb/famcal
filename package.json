@@ -1,0 +1,36 @@
+{
+  "name": "famcal",
+  "version": "1.0.0",
+  "description": "An open source interactive calendar application for touch screens",
+  "main": "main.js",
+  "scripts": {
+    "build": "elm make src/Main.elm --output=main.js",
+    "build:optimized": "elm make src/Main.elm --optimize --output=main.js",
+    "start": "elm reactor",
+    "test": "elm make src/Main.elm --output=/dev/null"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/adamdb/famcal.git"
+  },
+  "keywords": [
+    "calendar",
+    "elm",
+    "family",
+    "wall-calendar",
+    "touch-screen"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/adamdb/famcal/issues"
+  },
+  "homepage": "https://github.com/adamdb/famcal#readme",
+  "devDependencies": {
+    "elm": "^0.19.1-6"
+  },
+  "allowScripts": {
+    "elm@0.19.1-6": true
+  }
+}
