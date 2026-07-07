@@ -31,6 +31,10 @@
     "elm": "^0.19.1-6"
   },
   "allowScripts": {
-    "elm@0.19.1-6": true
+    "elm@0.19.1-6": true,
+    "puppeteer@25.3.0": true
+  },
+  "dependencies": {
+    "puppeteer": "^25.3.0"
   }
 }

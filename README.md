@@ -8,7 +8,7 @@ An open source interactive 12-month calendar application built with [Elm](https:
 ## Features
 
 - **12-Month Year View**: Displays all months from January to December in a clean grid layout
-- **Pure Date Math**: All date calculations (days in month, day of week, leap years) use algorithms—no external lookup tables
+- **Robust Date Math**: Uses [`justinmimbs/date`](https://package.elm-lang.org/packages/justinmimbs/date/latest/) (the de facto standard Elm date library) for accurate calendar calculations
 - **Interactive Detail View**: Tap/click any date to see detailed information including:
   - Day of the week
   - Day of year (1-365/366)
@@ -28,13 +28,19 @@ FamCal is built using **The Elm Architecture (TEA)**, a pattern for building web
 - **View**: Pure functions that render HTML from the model
 - **Update**: Pure functions that handle messages and produce new state
 
-### Date Math Algorithms
+### Date Handling
 
-The calendar uses the following mathematical algorithms without relying on external date libraries:
+The calendar uses:
 
-1. **Leap Year Detection**: A year is a leap year if divisible by 4, except century years must also be divisible by 400
-2. **Zeller's Congruence**: Calculates the day of the week for any given date
-3. **Days in Month**: Returns 28-31 based on month, accounting for February in leap years
+- **`elm/time`**: For current time detection (`Time.now`) and timezone handling (`Time.Zone`, `Time.here`)
+- **`justinmimbs/date`**: For all date calculations including:
+  - `Date.fromPosix` - Convert current time to a Date
+  - `Date.fromCalendarDate` - Create dates from year/month/day
+  - `Date.weekday` - Get day of week
+  - `Date.ordinalDay` - Get day of year (1-366)
+  - `Date.weekNumber` - Get ISO week number
+  - `Date.diff` - Calculate days between dates
+  - `Date.add` - Date arithmetic
 
 ## Getting Started
 
@@ -113,7 +119,8 @@ For optimal use as a wall calendar:
 - `elm/browser`: Browser integration for Elm applications
 - `elm/core`: Core Elm utilities (List, String, etc.)
 - `elm/html`: HTML rendering
-- `elm/time`: Time and date handling
+- `elm/time`: Current time detection and timezone handling
+- `justinmimbs/date`: Date manipulation and calendar math (de facto standard for Elm)
 
 ### Browser Compatibility
 
